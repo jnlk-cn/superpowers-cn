@@ -60,39 +60,19 @@ description: 用户想要构建某个功能、项目或组件，但需求还不�
 
 ## 安装
 
-不同 harness 的安装方式不同。如果你使用多个 harness，需要分别安装 Superpowers。
+> **注意：** 本 fork 没有上架任何官方插件市场。各市场上的 `Superpowers` 通常指向上游原版 [`obra/superpowers`](https://github.com/obra/superpowers)。要安装这个中文触发词优化版，请**直接从本仓库 URL 安装**。
+>
+> 如果你使用多个 harness，需要分别安装。
 
 ### Claude Code
 
-可通过 [Claude 官方插件市场](https://claude.com/plugins/superpowers) 安装。
+```text
+/plugin install https://github.com/jnlk-cn/superpowers-cn
+```
 
-#### 官方市场
-
-- 从 Anthropic 官方市场安装插件：
-
-  ```bash
-  /plugin install superpowers@claude-plugins-official
-  ```
-
-#### Superpowers 市场
-
-Superpowers 市场为 Claude Code 提供 Superpowers 及相关插件。
-
-- 注册市场：
-
-  ```bash
-  /plugin marketplace add jnlk-cn/superpowers-cn
-  ```
-
-- 从该市场安装插件：
-
-  ```bash
-  /plugin install superpowers@superpowers-marketplace
-  ```
+安装后开启新会话即可生效。
 
 ### Antigravity
-
-从本仓库安装 Superpowers 插件：
 
 ```bash
 agy plugin install https://github.com/jnlk-cn/superpowers-cn
@@ -102,101 +82,59 @@ Antigravity 会运行插件的 session-start hook，因此从第一条消息起 
 
 ### Codex App
 
-可通过 [官方 Codex 插件市场](https://github.com/openai/plugins) 安装。
-
-- 在 Codex 应用中，点击侧边栏的 Plugins。
-- 在 Coding 分类中找到 `Superpowers`。
-- 点击 Superpowers 旁边的 `+`，按提示完成安装。
+Codex App 目前只能从官方市场安装插件，无法直装 GitHub 仓库。如果你想在这个 fork 上使用 Codex，请改用 **Codex CLI**。
 
 ### Codex CLI
 
-可通过 [官方 Codex 插件市场](https://github.com/openai/plugins) 安装。
-
-- 打开插件搜索界面：
-
-  ```bash
-  /plugins
-  ```
-
-- 搜索 Superpowers：
-
-  ```bash
-  superpowers
-  ```
-
-- 选择 `Install Plugin`。
+```text
+/plugins install https://github.com/jnlk-cn/superpowers-cn
+```
 
 ### Cursor
 
-- 在 Cursor Agent 聊天中，从市场安装：
+```text
+/add-plugin https://github.com/jnlk-cn/superpowers-cn
+```
 
-  ```text
-  /add-plugin superpowers
-  ```
-
-- 或在插件市场中搜索 "superpowers"。
+如果 Cursor 不支持直接通过 URL 安装，可以手动将本仓库克隆到 Cursor 的插件目录，或在 Cursor 插件市场中搜索后确认来源指向 `jnlk-cn/superpowers-cn`。
 
 ### Factory Droid
 
-- 注册市场：
-
-  ```bash
-  droid plugin marketplace add https://github.com/jnlk-cn/superpowers-cn
-  ```
-
-- 安装插件：
-
-  ```bash
-  droid plugin install superpowers@superpowers
-  ```
+```bash
+droid plugin install https://github.com/jnlk-cn/superpowers-cn
+```
 
 ### Gemini CLI
 
-- 安装扩展：
+```bash
+gemini extensions install https://github.com/jnlk-cn/superpowers-cn
+```
 
-  ```bash
-  gemini extensions install https://github.com/jnlk-cn/superpowers-cn
-  ```
+后续更新：
 
-- 后续更新：
-
-  ```bash
-  gemini extensions update superpowers
-  ```
+```bash
+gemini extensions update superpowers
+```
 
 ### GitHub Copilot CLI
 
-- 注册市场：
-
-  ```bash
-  copilot plugin marketplace add jnlk-cn/superpowers-cn
-  ```
-
-- 安装插件：
-
-  ```bash
-  copilot plugin install superpowers@superpowers-marketplace
-  ```
+```bash
+copilot plugin install https://github.com/jnlk-cn/superpowers-cn
+```
 
 ### Kimi Code
 
-Superpowers 已上架 Kimi Code 插件市场。
+```text
+/plugins install https://github.com/jnlk-cn/superpowers-cn
+```
 
-- 打开 Kimi Code 插件管理器：
+安装后开新会话：
 
-  ```text
-  /plugins
-  ```
+```text
+/new
+```
 
-- 进入 `Marketplace` > `Superpowers` 并安装。
-
-- 或直接从本仓库安装：
-
-  ```text
-  /plugins install https://github.com/jnlk-cn/superpowers-cn
-  ```
-
-- 详细文档：[docs/README.kimi.md](docs/README.kimi.md)
+详细文档：[docs/README.kimi.md](docs/README.kimi.md)
 
 ### OpenCode
 
@@ -211,8 +149,6 @@ OpenCode 使用自己的插件安装机制。即使你在其他 harness 中已�
 - 详细文档：[docs/README.opencode.md](docs/README.opencode.md)
 
 ### Pi
-
-从本仓库将 Superpowers 作为 Pi 包安装：
 
 ```bash
 pi install git:github.com/jnlk-cn/superpowers-cn

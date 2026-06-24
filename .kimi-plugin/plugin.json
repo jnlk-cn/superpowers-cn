@@ -27,7 +27,7 @@
     "displayName": "Superpowers CN",
     "shortDescription": "为中文提示优化的规划、TDD、调试与交付工作流",
     "longDescription": "Superpowers 中文触发词优化版：引导 agent 完成头脑风暴、实现规划、测试驱动开发、系统性调试、并行执行、代码审查与分支收尾等工作流，针对中文提示触发进行了优化。",
-    "developerName": "Jesse Vincent",
+    "developerName": "jnlk-cn",
     "capabilities": [
       "Interactive",
       "Read",
