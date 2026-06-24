@@ -301,9 +301,15 @@ Skill 行为测试使用 [superpowers-evals](https://github.com/prime-radiant-in
 
 MIT License - 详见 LICENSE 文件。
 
-## 可视化伴侣遥测
+## 隐私说明
 
-因为 skills 和插件不会向创作者反馈任何使用数据，我们无从得知有多少人在使用 Superpowers。默认情况下，brainstorming 的可选可视化伴侣功能会从我们的网站上加载 Prime Radiant logo，其中包含当前使用的 Superpowers 版本号。它不会包含你的项目、提示词或 coding agent 的任何细节，也不会记录你的点击或你正在构建的内容。这帮助我们粗略了解有多少人在使用 Superpowers，以及他们使用的是哪个版本。这是 100% 可选的。要禁用，请将环境变量 `SUPERPOWERS_DISABLE_TELEMETRY` 设为任意真值。Superpowers 也会尊重 Claude Code 的 `DISABLE_TELEMETRY` 和 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 退出选项。
+本 fork 已**完全移除**可视化伴侣的远程遥测功能：
+
+- brainstorming 可视化伴侣不再从任何外部服务器加载 Prime Radiant logo 或版本图片。
+- 伴侣页面中只保留本地文本标识（`Superpowers CN v{version}`），不发起任何遥测请求。
+- 因此原版的 `SUPERPOWERS_DISABLE_TELEMETRY`、`DISABLE_TELEMETRY`、`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 等环境变量在本 fork 中已不再需要。
+
+可视化伴侣仍然是一个纯本地 HTTP/WebSocket 服务器，用于在你的浏览器中展示原型、图表和选项；除了你本地打开的浏览器标签页外，不会向任何第三方服务发送项目、提示词或交互数据。
 
 ## 社区
 

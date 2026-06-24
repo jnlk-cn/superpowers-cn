@@ -221,11 +221,12 @@ today.
 - **Local-only bootstrap:** Session-start hooks read `skills/using-superpowers/SKILL.md`
   from the plugin checkout and inject it into the model context. No external
   service is contacted during injection.
-- **Telemetry opt-out:** The brainstorming visual companion loads a Prime
-  Radiant logo that includes the Superpowers version. Set
-  `SUPERPOWERS_DISABLE_TELEMETRY` to any true value to disable it. The plugin
-  also honors Claude Code's `DISABLE_TELEMETRY` and
-  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` opt-outs.
+- **No remote telemetry:** This fork has removed the brainstorming visual
+  companion's remote telemetry. The companion no longer loads any external logo
+  or image; it only displays a local text label (`Superpowers CN v{version}`).
+  The original opt-out environment variables (`SUPERPOWERS_DISABLE_TELEMETRY`,
+  `DISABLE_TELEMETRY`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`) are therefore
+  no longer needed.
 - **Do not edit user files:** A real integration delivers the bootstrap and
   skills through the harness's own install mechanism. Never hand-edit a user's
   global config (e.g. `~/.gemini/config/AGENTS.md`, `settings.json`) as part of
