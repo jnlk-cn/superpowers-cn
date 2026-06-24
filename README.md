@@ -21,6 +21,43 @@ Superpowers 是一套完整的 coding agent 软件开发方法论，由一组可
 
 系统还有很多细节，但核心就是这样。因为 skill 是自动触发的，你不需要做什么特别操作——你的 coding agent 自然而然就拥有了 Superpowers。
 
+## 触发逻辑
+
+Superpowers 的每个技能都是一份带 YAML frontmatter 的 Markdown 文件，位于 `skills/<skill-name>/SKILL.md`。触发机制分两步：
+
+### 1. 引导注入（Bootstrap）
+
+每次启动会话时，harness 会把 `skills/using-superpowers/SKILL.md` 注入到模型上下文中。这段引导告诉 agent：**在执行任何任务之前，先检查是否有相关的 Superpowers skill 适用**。
+
+### 2. Skill 匹配
+
+每个 `SKILL.md` 的 frontmatter 里都有 `name` 和 `description`：
+
+```yaml
+---
+name: brainstorming
+description: 用户想要构建某个功能、项目或组件，但需求还不清晰时触发 —— 通过提问澄清目标、探索替代方案并输出可评审的设计文档。
+---
+```
+
+- `description` 必须以**触发条件**开头，用第三人称描述"什么时候触发这个 skill"。
+- agent 会把用户的输入和所有 skill 的 `description` 一起评估，选择最匹配的一个或多个 skill。
+- 匹配成功后，agent 会读取对应 `SKILL.md` 的正文，并按照里面的指令执行工作流。
+
+### 中文触发词优化
+
+原版 Superpowers 的 `description` 是英文的，中文提示有时候触发不准。本项目把所有 skill 的 `description` 以及关键触发短语翻译成了自然、口语化的中文，例如：
+
+| 场景 | 中文触发示例 |
+|------|-------------|
+| 头脑风暴 | "我想做一个 React Todo"、"我有个想法"、"帮我设计一下" |
+| 测试驱动开发 | "先写测试"、"TDD"、"红绿重构" |
+| 系统调试 | "出 bug 了"、"为什么报错"、"帮我定位问题" |
+| 代码评审 | "评审一下这段代码"、"看看有没有问题" |
+| 完成分支 | "做完了"、"可以合并了"、"收尾" |
+
+这样你不需要刻意用英文关键词，正常用中文描述需求，agent 就会更准确地命中对应 skill。
+
 ## 安装
 
 不同 harness 的安装方式不同。如果你使用多个 harness，需要分别安装 Superpowers。
