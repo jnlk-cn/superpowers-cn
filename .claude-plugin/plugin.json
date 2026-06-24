@@ -1,13 +1,13 @@
 {
-  "name": "superpowers",
-  "description": "Core skills library for Claude Code: TDD, debugging, collaboration patterns, and proven techniques",
+  "name": "superpowers-cn",
+  "description": "Superpowers 中文触发词优化版：为中文提示优化的 Claude Code 技能库（基于 Superpowers）",
   "version": "6.0.3",
   "author": {
-    "name": "Jesse Vincent",
-    "email": "jesse@fsck.com"
+    "name": "jnlk-cn",
+    "url": "https://github.com/jnlk-cn"
   },
-  "homepage": "https://github.com/obra/superpowers",
-  "repository": "https://github.com/obra/superpowers",
+  "homepage": "https://github.com/jnlk-cn/superpowers-cn",
+  "repository": "https://github.com/jnlk-cn/superpowers-cn",
   "license": "MIT",
   "keywords": [
     "skills",

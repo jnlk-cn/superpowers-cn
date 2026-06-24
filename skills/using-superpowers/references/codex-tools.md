@@ -1,51 +1,47 @@
-# Codex Tool Mapping
+# Codex 工具映射
 
-Skills speak in actions ("dispatch a subagent", "create a todo", "read a file"). On Codex these resolve to the tools below.
+技能通过动作来表达（"调度子代理"、"创建待办"、"读取文件"）。在 Codex 中，这些动作会解析为下方的工具。
 
-| Action skills request | Codex equivalent |
+| 技能请求的动作 | Codex 对应工具 |
 |----------------------|------------------|
-| Read a file | `shell` (e.g., `cat`, `head`, `tail`) — Codex reads files via shell |
-| Create / edit / delete a file | `apply_patch` (structured diff for create, update, delete) |
-| Run a shell command | `shell` |
-| Search file contents | `shell` (e.g., `grep`, `rg`) |
-| Find files by name | `shell` (e.g., `find`, `ls`) |
-| Fetch a URL | `shell` with `curl` / `wget` — Codex has no native fetch tool |
-| Search the web | `web_search` (enabled by default; configurable in `config.toml` via the top-level `web_search` setting — `live`, `cached`, or `disabled`) |
-| Invoke a skill | Skills load natively — just follow the instructions |
-| Dispatch a subagent (`Subagent (general-purpose):` template) | `spawn_agent` (see [Subagent dispatch requires multi-agent support](#subagent-dispatch-requires-multi-agent-support)) |
-| Multiple parallel dispatches | Multiple `spawn_agent` calls in one response |
-| Wait for subagent result | `wait_agent` |
-| Free up subagent slot when done | `close_agent` |
-| Task tracking ("create a todo", "mark complete") | `update_plan` |
+| 读取文件 | `shell`（例如 `cat`、`head`、`tail`）— Codex 通过 shell 读取文件 |
+| 创建 / 编辑 / 删除文件 | `apply_patch`（用于创建、更新、删除的结构化差异） |
+| 运行 shell 命令 | `shell` |
+| 搜索文件内容 | `shell`（例如 `grep`、`rg`） |
+| 按名称查找文件 | `shell`（例如 `find`、`ls`） |
+| 获取 URL | 使用 `curl` / `wget` 的 `shell` — Codex 没有原生的 fetch 工具 |
+| 搜索网页 | `web_search`（默认启用；可在 `config.toml` 中通过顶层 `web_search` 设置进行配置 — 可选 `live`、`cached` 或 `disabled`） |
+| 调用技能 | 技能原生加载 — 只需遵循其说明即可 |
+| 调度子代理（`Subagent (general-purpose):` 模板） | `spawn_agent`（参见 [子代理调度需要多代理支持](#子代理调度需要多代理支持)） |
+| 多个并行调度 | 一次响应中发起多个 `spawn_agent` 调用 |
+| 等待子代理结果 | `wait_agent` |
+| 完成后释放子代理槽位 | `close_agent` |
+| 任务跟踪（"创建待办"、"标记完成"） | `update_plan` |
 
-## Instructions file
+## 说明文件
 
-When a skill mentions "your instructions file", on Codex this is **`AGENTS.md`** at the project root. Codex also reads `~/.codex/AGENTS.md` for global context, and an `AGENTS.override.md` (in the project tree or `~/.codex/`) takes precedence when present. Codex walks from the project root down to the current working directory, concatenating `AGENTS.md` files it finds along the way, up to `project_doc_max_bytes` (32 KiB by default).
+当技能提到"你的说明文件"时，在 Codex 中指的是项目根目录下的 **`AGENTS.md`**。Codex 还会读取 `~/.codex/AGENTS.md` 作为全局上下文，而项目树或 `~/.codex/` 中的 `AGENTS.override.md` 在存在时具有更高优先级。Codex 会从项目根目录向下遍历到当前工作目录，沿途拼接找到的 `AGENTS.md` 文件，总大小上限为 `project_doc_max_bytes`（默认 32 KiB）。
 
-## Personal skills directory
+## 个人技能目录
 
-User-level skills live at **`$CODEX_HOME/skills/`** (default `~/.codex/skills/`). Codex also reads the cross-runtime path **`~/.agents/skills/`** (shared with Copilot CLI and Gemini CLI). When both directories exist at the same scope, Codex loads them both as separate skill catalogs — Codex's docs don't currently document a precedence between them. Each skill is a subdirectory containing a `SKILL.md` (with `name` and `description` frontmatter).
+用户级技能位于 **`$CODEX_HOME/skills/`**（默认为 `~/.codex/skills/`）。Codex 还会读取跨运行时的共享路径 **`~/.agents/skills/`**（与 Copilot CLI 和 Gemini CLI 共享）。当同一作用域下两个目录同时存在时，Codex 会将它们作为独立的技能目录同时加载 — Codex 官方文档目前未说明二者之间的优先级。每个技能是一个子目录，其中包含一个带有 `name` 和 `description` 前置元数据的 `SKILL.md` 文件。
 
-## Subagent dispatch requires multi-agent support
+## 子代理调度需要多代理支持
 
-Add to your Codex config (`~/.codex/config.toml`):
+在你的 Codex 配置（`~/.codex/config.toml`）中添加：
 
 ```toml
 [features]
 multi_agent = true
 ```
 
-This enables `spawn_agent`, `wait_agent`, and `close_agent` for skills like `dispatching-parallel-agents` and `subagent-driven-development`.
+这会启用 `spawn_agent`、`wait_agent` 和 `close_agent`，以支持 `dispatching-parallel-agents` 和 `subagent-driven-development` 等技能。
 
-Legacy note: Codex builds before `rust-v0.115.0` exposed spawned-agent
-waiting as `wait`. Current Codex uses `wait_agent` for spawned agents. The
-`wait` name now belongs to code-mode `exec/wait`, which resumes a yielded exec
-cell by `cell_id`; it is not the spawned-agent result tool.
+旧版本说明：在 `rust-v0.115.0` 之前的 Codex 版本中，已生成代理的等待操作通过 `wait` 暴露。当前 Codex 使用 `wait_agent` 作为已生成代理的结果工具。`wait` 现在属于代码模式下的 `exec/wait`，用于通过 `cell_id` 恢复一个已挂起的 exec 单元格；它不再是子代理结果工具。
 
-## Environment Detection
+## 环境检测
 
-Skills that create worktrees or finish branches should detect their
-environment with read-only git commands before proceeding:
+创建 worktree 或完成分支的技能应先用只读 git 命令检测环境，然后再继续：
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
@@ -53,20 +49,16 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 BRANCH=$(git branch --show-current)
 ```
 
-- `GIT_DIR != GIT_COMMON` → already in a linked worktree (skip creation)
-- `BRANCH` empty → detached HEAD (cannot branch/push/PR from sandbox)
+- `GIT_DIR != GIT_COMMON` → 当前已在 linked worktree 中（跳过创建）
+- `BRANCH` 为空 → detached HEAD（无法从沙箱中执行 branch/push/PR）
 
-See `using-git-worktrees` Step 0 and `finishing-a-development-branch`
-Step 1 for how each skill uses these signals.
+参见 `using-git-worktrees` 的步骤 0 和 `finishing-a-development-branch` 的步骤 1，了解每个技能如何使用这些信号。
 
-## Codex App Finishing
+## Codex App 完成工作
 
-When the sandbox blocks branch/push operations (detached HEAD in an
-externally managed worktree), the agent commits all work and informs
-the user to use the App's native controls:
+当沙箱阻止 branch/push 操作（detached HEAD 或外部管理的 worktree）时，代理应提交所有工作，并告知用户使用 App 的原生控件：
 
-- **"Create branch"** — names the branch, then commit/push/PR via App UI
-- **"Hand off to local"** — transfers work to the user's local checkout
+- **"Create branch"** — 命名分支，然后通过 App UI 执行 commit/push/PR
+- **"Hand off to local"** — 将工作转移到用户的本地 checkout
 
-The agent can still run tests, stage files, and output suggested branch
-names, commit messages, and PR descriptions for the user to copy.
+代理仍可运行测试、暂存文件，并输出建议的分支名称、提交信息和 PR 描述供用户复制。

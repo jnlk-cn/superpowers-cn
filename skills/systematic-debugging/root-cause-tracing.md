@@ -1,12 +1,12 @@
-# Root Cause Tracing
+# 根因追踪
 
-## Overview
+## 概述
 
-Bugs often manifest deep in the call stack (git init in wrong directory, file created in wrong location, database opened with wrong path). Your instinct is to fix where the error appears, but that's treating a symptom.
+Bug 往往深藏在调用栈中才显现出来（例如在错误目录执行 `git init`、文件创建到了错误位置、数据库以错误路径打开）。你的第一反应通常是在报错位置直接修复，但这只是在处理症状。
 
-**Core principle:** Trace backward through the call chain until you find the original trigger, then fix at the source.
+**核心原则：** 沿着调用链逆向追踪，直到找到最初的触发点，然后在源头修复。
 
-## When to Use
+## 何时使用
 
 ```dot
 digraph when_to_use {
@@ -23,26 +23,26 @@ digraph when_to_use {
 }
 ```
 
-**Use when:**
-- Error happens deep in execution (not at entry point)
-- Stack trace shows long call chain
-- Unclear where invalid data originated
-- Need to find which test/code triggers the problem
+**遇到以下情况时必须启用：**
+- 错误发生在执行深处（不在入口点）
+- 堆栈跟踪显示出很长的调用链
+- 不清楚无效数据来自哪里
+- 需要定位是哪个测试/代码触发了问题
 
-## The Tracing Process
+## 追踪流程
 
-### 1. Observe the Symptom
+### 1. 观察症状
 ```
 Error: git init failed in ~/project/packages/core
 ```
 
-### 2. Find Immediate Cause
-**What code directly causes this?**
+### 2. 查找直接原因
+**是什么代码直接导致了这个问题？**
 ```typescript
 await execFileAsync('git', ['init'], { cwd: projectDir });
 ```
 
-### 3. Ask: What Called This?
+### 3. 追问：谁调用了它？
 ```typescript
 WorktreeManager.createSessionWorktree(projectDir, sessionId)
   → called by Session.initializeWorkspace()
@@ -50,22 +50,22 @@ WorktreeManager.createSessionWorktree(projectDir, sessionId)
   → called by test at Project.create()
 ```
 
-### 4. Keep Tracing Up
-**What value was passed?**
-- `projectDir = ''` (empty string!)
-- Empty string as `cwd` resolves to `process.cwd()`
-- That's the source code directory!
+### 4. 继续向上追踪
+**传入了什么值？**
+- `projectDir = ''` （空字符串！）
+- 空字符串作为 `cwd` 会解析为 `process.cwd()`
+- 那就是源码目录！
 
-### 5. Find Original Trigger
-**Where did empty string come from?**
+### 5. 找到最初触发点
+**空字符串是从哪里来的？**
 ```typescript
 const context = setupCoreTest(); // Returns { tempDir: '' }
 Project.create('name', context.tempDir); // Accessed before beforeEach!
 ```
 
-## Adding Stack Traces
+## 添加堆栈跟踪
 
-When you can't trace manually, add instrumentation:
+当无法手动追踪时，添加探针：
 
 ```typescript
 // Before the problematic operation
@@ -82,52 +82,52 @@ async function gitInit(directory: string) {
 }
 ```
 
-**Critical:** Use `console.error()` in tests (not logger - may not show)
+**关键：** 在测试中使用 `console.error()`（不要用 logger —— 可能被隐藏）
 
-**Run and capture:**
+**运行并捕获：**
 ```bash
 npm test 2>&1 | grep 'DEBUG git init'
 ```
 
-**Analyze stack traces:**
-- Look for test file names
-- Find the line number triggering the call
-- Identify the pattern (same test? same parameter?)
+**分析堆栈跟踪：**
+- 查找测试文件名
+- 找到触发调用的行号
+- 识别模式（同一个测试？同一个参数？）
 
-## Finding Which Test Causes Pollution
+## 定位造成污染的测试
 
-If something appears during tests but you don't know which test:
+如果测试过程中出现了某些问题，但不知道具体是哪个测试导致的：
 
-Use the bisection script `find-polluter.sh` in this directory:
+使用本目录下的二分脚本 `find-polluter.sh`：
 
 ```bash
 ./find-polluter.sh '.git' 'src/**/*.test.ts'
 ```
 
-Runs tests one-by-one, stops at first polluter. See script for usage.
+逐个运行测试，停在第一个污染者处。用法见脚本内部。
 
-## Real Example: Empty projectDir
+## 真实案例：空的 projectDir
 
-**Symptom:** `.git` created in `packages/core/` (source code)
+**症状：** `.git` 被创建在 `packages/core/`（源码目录）中
 
-**Trace chain:**
-1. `git init` runs in `process.cwd()` ← empty cwd parameter
-2. WorktreeManager called with empty projectDir
-3. Session.create() passed empty string
-4. Test accessed `context.tempDir` before beforeEach
-5. setupCoreTest() returns `{ tempDir: '' }` initially
+**追踪链：**
+1. `git init` 在 `process.cwd()` 中运行 ← cwd 参数为空
+2. WorktreeManager 被传入了空的 projectDir
+3. Session.create() 传入了空字符串
+4. 测试在 beforeEach 之前访问了 `context.tempDir`
+5. setupCoreTest() 初始返回 `{ tempDir: '' }`
 
-**Root cause:** Top-level variable initialization accessing empty value
+**根本原因：** 顶层变量初始化时访问了空值
 
-**Fix:** Made tempDir a getter that throws if accessed before beforeEach
+**修复：** 将 tempDir 改为 getter，在 beforeEach 之前访问时抛出错误
 
-**Also added defense-in-depth:**
-- Layer 1: Project.create() validates directory
-- Layer 2: WorkspaceManager validates not empty
-- Layer 3: NODE_ENV guard refuses git init outside tmpdir
-- Layer 4: Stack trace logging before git init
+**同时增加纵深防御：**
+- Layer 1: Project.create() 校验目录
+- Layer 2: WorkspaceManager 校验非空
+- Layer 3: NODE_ENV 守卫禁止在 tmpdir 之外执行 git init
+- Layer 4: 在 git init 之前记录堆栈
 
-## Key Principle
+## 核心原则
 
 ```dot
 digraph principle {
@@ -151,19 +151,19 @@ digraph principle {
 }
 ```
 
-**NEVER fix just where the error appears.** Trace back to find the original trigger.
+**永远不要只在报错位置修复。** 回溯到最初触发点。
 
-## Stack Trace Tips
+## 堆栈跟踪技巧
 
-**In tests:** Use `console.error()` not logger - logger may be suppressed
-**Before operation:** Log before the dangerous operation, not after it fails
-**Include context:** Directory, cwd, environment variables, timestamps
-**Capture stack:** `new Error().stack` shows complete call chain
+**测试中：** 使用 `console.error()`，不要用 logger —— logger 可能被抑制  
+**操作前：** 在危险操作之前记录日志，而不是等失败之后  
+**包含上下文：** 目录、当前工作目录、环境变量、时间戳  
+**捕获堆栈：** `new Error().stack` 可展示完整调用链
 
-## Real-World Impact
+## 实际效果
 
-From debugging session (2025-10-03):
-- Found root cause through 5-level trace
-- Fixed at source (getter validation)
-- Added 4 layers of defense
-- 1847 tests passed, zero pollution
+来自一次调试会话（2025-10-03）：
+- 通过 5 层追踪找到根因
+- 在源头修复（getter 校验）
+- 增加 4 层防御
+- 1847 个测试通过，零污染

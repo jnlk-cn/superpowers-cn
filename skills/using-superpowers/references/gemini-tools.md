@@ -1,63 +1,63 @@
-# Gemini CLI Tool Mapping
+# Gemini CLI 工具映射
 
-Skills speak in actions ("dispatch a subagent", "create a todo", "read a file"). On Gemini CLI these resolve to the tools below.
+Skill 中的动作描述（如“分派子代理”、“创建待办”、“读取文件”）在 Gemini CLI 中对应以下工具。
 
-| Action skills request | Gemini CLI equivalent |
+| Skill 请求的操作 | Gemini CLI 对应工具 |
 |----------------------|----------------------|
-| Read a file | `read_file` |
-| Read multiple files at once | `read_many_files` |
-| Create a new file | `write_file` |
-| Edit a file | `replace` |
-| Run a shell command | `run_shell_command` |
-| Search file contents | `grep_search` |
-| Find files by name | `glob` |
-| List files and subdirectories | `list_directory` |
-| Fetch a URL | `web_fetch` |
-| Search the web | `google_web_search` |
-| Invoke a skill | `activate_skill` |
-| Dispatch a subagent (`Subagent (general-purpose):` template) | `invoke_agent` with `agent_name: "generalist"` (invocable via `@generalist` chat syntax — see [Subagent support](#subagent-support)) |
-| Multiple parallel dispatches | Multiple `invoke_agent` calls in the same response |
-| Task tracking ("create a todo", "mark complete") | `write_todos` (statuses: pending, in_progress, completed, cancelled, blocked) |
+| 读取文件 | `read_file` |
+| 同时读取多个文件 | `read_many_files` |
+| 创建新文件 | `write_file` |
+| 编辑文件 | `replace` |
+| 运行 shell 命令 | `run_shell_command` |
+| 搜索文件内容 | `grep_search` |
+| 按名称查找文件 | `glob` |
+| 列出文件和子目录 | `list_directory` |
+| 获取 URL | `web_fetch` |
+| 搜索网页 | `google_web_search` |
+| 调用 skill | `activate_skill` |
+| 分派子代理（`Subagent (general-purpose):` 模板） | `invoke_agent` 并设置 `agent_name: "generalist"`（也可通过聊天语法 `@generalist` 调用——详见[子代理支持](#子代理支持)） |
+| 多并行分派 | 在同一条回复中发起多个 `invoke_agent` 调用 |
+| 任务跟踪（“创建待办”、“标记完成”） | `write_todos`（状态：pending、in_progress、completed、cancelled、blocked） |
 
-## Instructions file
+## 说明文件
 
-When a skill mentions "your instructions file", on Gemini CLI this is **`GEMINI.md`**. Gemini CLI loads `GEMINI.md` hierarchically: global at `~/.gemini/GEMINI.md`, project-level files in workspace directories and their ancestors, and sub-directory `GEMINI.md` files when a tool accesses files in those directories.
+当 skill 提到“你的说明文件”时，在 Gemini CLI 中指的是 **`GEMINI.md`**。Gemini CLI 会按层级加载 `GEMINI.md`：全局文件位于 `~/.gemini/GEMINI.md`，工作区目录及其祖先目录中的项目级文件，以及工具访问这些目录时对应的子目录 `GEMINI.md` 文件。
 
-## Personal skills directory
+## 个人 skill 目录
 
-User-level skills live at **`~/.gemini/skills/`**, with **`~/.agents/skills/`** as a cross-runtime alias (shared with Codex and Copilot CLI). When both directories exist at the same scope, `.agents/skills/` takes precedence. Each skill is a subdirectory containing a `SKILL.md` (with `name` and `description` frontmatter).
+用户级 skill 存放在 **`~/.gemini/skills/`**，而 **`~/.agents/skills/`** 是跨运行时的别名（与 Codex 和 Copilot CLI 共享）。当两个目录在同一作用域同时存在时，`.agents/skills/` 优先级更高。每个 skill 是一个子目录，内含 `SKILL.md`（带有 `name` 和 `description` 前置元数据）。
 
-## Subagent support
+## 子代理支持
 
-Gemini CLI dispatches subagents through the `invoke_agent` tool, which takes `agent_name` and `prompt` parameters. The same dispatch is also surfaced as a chat-syntax shortcut: typing `@generalist <prompt>` is equivalent to calling `invoke_agent` with `agent_name: "generalist"`. Built-in agent names include `generalist`, `cli_help`, `codebase_investigator`, and (with browser tooling enabled) `browser_agent`.
+Gemini CLI 通过 `invoke_agent` 工具分派子代理，该工具接收 `agent_name` 和 `prompt` 参数。同样的分派操作也提供了聊天语法快捷方式：输入 `@generalist <prompt>` 等同于调用 `invoke_agent` 并设置 `agent_name: "generalist"`。内置代理名称包括 `generalist`、`cli_help`、`codebase_investigator`，以及（启用浏览器工具时）`browser_agent`。
 
-Skills dispatch with `Subagent (general-purpose):` and either reference a prompt-template file (e.g., `superpowers:subagent-driven-development`'s `./implementer-prompt.md`) or supply an inline prompt. On Gemini CLI:
+Skill 使用 `Subagent (general-purpose):` 进行分派，既可以引用提示词模板文件（例如 `superpowers:subagent-driven-development` 的 `./implementer-prompt.md`），也可以提供内联提示词。在 Gemini CLI 中：
 
-| Skill dispatch form | Gemini CLI equivalent |
+| Skill 分派形式 | Gemini CLI 对应方式 |
 |---------------------|----------------------|
-| References a `*-prompt.md` template (implementer, task-reviewer, code-reviewer, etc.) | Fill the template, then `invoke_agent` with `agent_name: "generalist"` and the filled prompt |
-| References `superpowers:requesting-code-review`'s `./code-reviewer.md` | `invoke_agent` with `agent_name: "generalist"` and the filled review template |
-| Inline prompt (no template referenced) | `invoke_agent` with `agent_name: "generalist"` and your inline prompt |
+| 引用 `*-prompt.md` 模板（implementer、task-reviewer、code-reviewer 等） | 填充模板后，使用 `agent_name: "generalist"` 和填充好的提示词调用 `invoke_agent` |
+| 引用 `superpowers:requesting-code-review` 的 `./code-reviewer.md` | 使用 `agent_name: "generalist"` 和填充好的审阅模板调用 `invoke_agent` |
+| 内联提示词（未引用模板） | 使用 `agent_name: "generalist"` 和你的内联提示词调用 `invoke_agent` |
 
-### Prompt filling
+### 提示词填充
 
-Skills provide prompt templates with placeholders like `{WHAT_WAS_IMPLEMENTED}` or `[FULL TEXT of task]`. Fill all placeholders before passing the complete prompt to `invoke_agent`. The prompt template itself contains the agent's role, review criteria, and expected output format — the subagent will follow it.
+Skill 提供带有占位符（如 `{WHAT_WAS_IMPLEMENTED}` 或 `[FULL TEXT of task]`）的提示词模板。在将完整提示词传给 `invoke_agent` 之前，必须填充所有占位符。提示词模板本身包含代理的角色、审阅标准和预期输出格式——子代理会遵循该模板执行。
 
-### Parallel dispatch
+### 并行分派
 
-Gemini CLI supports parallel subagent dispatch. Issue multiple `invoke_agent` calls in the same response (or multiple `@generalist` invocations in one prompt) to run independent subagent work in parallel. Keep dependent tasks sequential, but do not serialize independent subagent tasks just to preserve a simpler history.
+Gemini CLI 支持并行分派子代理。在同一条回复中发出多个 `invoke_agent` 调用（或在一个提示词中使用多个 `@generalist` 调用），即可并行运行独立的子代理任务。有依赖关系的任务应保持顺序，但不要为了让历史记录更简洁而将独立的子代理任务串行化。
 
-## Additional Gemini CLI tools
+## Gemini CLI 其他工具
 
-These tools are unique to Gemini CLI:
+这些工具是 Gemini CLI 独有的：
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `save_memory` (legacy) | Persist facts across sessions when `experimental.memoryV2 = false` |
-| `get_internal_docs` | Look up Gemini CLI's bundled documentation |
-| `ask_user` | Pose structured questions to the user (text / single-select / multi-select) |
-| `enter_plan_mode` / `exit_plan_mode` | Switch into and out of read-only plan mode |
-| `update_topic` | Update the current conversation's topic / strategic-intent metadata |
-| `complete_task` | Signal that a Gemini subagent has completed and return its result to the parent agent |
-| `tracker_create_task`, `tracker_update_task`, `tracker_get_task`, `tracker_list_tasks`, `tracker_add_dependency`, `tracker_visualize` | Rich task tracker with dependency and visualization support |
-| `read_mcp_resource`, `list_mcp_resources` | MCP resource access |
+| `save_memory`（旧版） | 当 `experimental.memoryV2 = false` 时，在会话之间持久化事实 |
+| `get_internal_docs` | 查询 Gemini CLI 自带的文档 |
+| `ask_user` | 向用户提出结构化问题（文本 / 单选 / 多选） |
+| `enter_plan_mode` / `exit_plan_mode` | 进入或退出只读计划模式 |
+| `update_topic` | 更新当前对话的主题 / 战略意图元数据 |
+| `complete_task` | 表示 Gemini 子代理已完成，并将其结果返回给父代理 |
+| `tracker_create_task`、`tracker_update_task`、`tracker_get_task`、`tracker_list_tasks`、`tracker_add_dependency`、`tracker_visualize` | 支持依赖关系和可视化的强大任务跟踪器 |
+| `read_mcp_resource`、`list_mcp_resources` | 访问 MCP 资源 |

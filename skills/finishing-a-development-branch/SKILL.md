@@ -1,166 +1,166 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development work by presenting structured options for merge, PR, or cleanup
+description: 当实现完成、所有测试通过且需要决定如何集成工作时必须使用——通过呈现结构化的本地合并、创建 PR 或清理工作树等选项，指导开发工作的收尾
 ---
 
-# Finishing a Development Branch
+# 完成开发分支
 
-## Overview
+## 概述
 
-Guide completion of development work by presenting clear options and handling chosen workflow.
+通过呈现清晰的选项并处理所选工作流，指导开发工作的收尾。
 
-**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+**核心原则：** 验证测试 → 检测环境 → 呈现选项 → 执行选择 → 清理。
 
-**Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
+**开始时声明：** "我正在使用 finishing-a-development-branch 技能来完成这项工作。"
 
-## The Process
+## 流程
 
-### Step 1: Verify Tests
+### 步骤 1：验证测试
 
-**Before presenting options, verify tests pass:**
+**在呈现选项之前，先验证测试是否通过：**
 
 ```bash
-# Run project's test suite
+# 运行项目测试套件
 npm test / cargo test / pytest / go test ./...
 ```
 
-**If tests fail:**
+**如果测试失败：**
 ```
-Tests failing (<N> failures). Must fix before completing:
+测试失败（<N> 处失败）。必须在完成前修复：
 
-[Show failures]
+[显示失败]
 
-Cannot proceed with merge/PR until tests pass.
+在测试通过前无法继续合并/PR。
 ```
 
-Stop. Don't proceed to Step 2.
+停止。不要进入步骤 2。
 
-**If tests pass:** Continue to Step 2.
+**如果测试通过：** 继续步骤 2。
 
-### Step 2: Detect Environment
+### 步骤 2：检测环境
 
-**Determine workspace state before presenting options:**
+**在呈现选项之前，先确定工作区状态：**
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 ```
 
-This determines which menu to show and how cleanup works:
+这决定了显示哪个菜单以及清理如何进行：
 
-| State | Menu | Cleanup |
-|-------|------|---------|
-| `GIT_DIR == GIT_COMMON` (normal repo) | Standard 4 options | No worktree to clean up |
-| `GIT_DIR != GIT_COMMON`, named branch | Standard 4 options | Provenance-based (see Step 6) |
-| `GIT_DIR != GIT_COMMON`, detached HEAD | Reduced 3 options (no merge) | No cleanup (externally managed) |
+| 状态 | 菜单 | 清理 |
+|------|------|------|
+| `GIT_DIR == GIT_COMMON`（普通仓库） | 标准 4 个选项 | 无需清理工作树 |
+| `GIT_DIR != GIT_COMMON`，命名分支 | 标准 4 个选项 | 基于来源（见步骤 6） |
+| `GIT_DIR != GIT_COMMON`，分离头指针 | 精简 3 个选项（无合并） | 无需清理（外部管理） |
 
-### Step 3: Determine Base Branch
+### 步骤 3：确定基础分支
 
 ```bash
-# Try common base branches
+# 尝试常见的基础分支
 git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null
 ```
 
-Or ask: "This branch split from main - is that correct?"
+或询问："该分支从 main 分出——是否正确？"
 
-### Step 4: Present Options
+### 步骤 4：呈现选项
 
-**Normal repo and named-branch worktree — present exactly these 4 options:**
-
-```
-Implementation complete. What would you like to do?
-
-1. Merge back to <base-branch> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is (I'll handle it later)
-4. Discard this work
-
-Which option?
-```
-
-**Detached HEAD — present exactly these 3 options:**
+**普通仓库和命名分支工作树——准确呈现以下 4 个选项：**
 
 ```
-Implementation complete. You're on a detached HEAD (externally managed workspace).
+实现已完成。您希望如何操作？
 
-1. Push as new branch and create a Pull Request
-2. Keep as-is (I'll handle it later)
-3. Discard this work
+1. 在本地合并回 <base-branch>
+2. 推送并创建 Pull Request
+3. 保持分支原样（稍后自行处理）
+4. 丢弃此工作
 
-Which option?
+选择哪个选项？
 ```
 
-**Don't add explanation** - keep options concise.
+**分离头指针——准确呈现以下 3 个选项：**
 
-### Step 5: Execute Choice
+```
+实现已完成。您当前处于分离头指针状态（外部管理的工作区）。
 
-#### Option 1: Merge Locally
+1. 推送到新分支并创建 Pull Request
+2. 保持原样（稍后自行处理）
+3. 丢弃此工作
+
+选择哪个选项？
+```
+
+**不要添加解释**——保持选项简洁。
+
+### 步骤 5：执行选择
+
+#### 选项 1：本地合并
 
 ```bash
-# Get main repo root for CWD safety
+# 获取主仓库根目录以确保当前工作目录安全
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
 cd "$MAIN_ROOT"
 
-# Merge first — verify success before removing anything
+# 先合并——在删除任何内容前验证成功
 git checkout <base-branch>
 git pull
 git merge <feature-branch>
 
-# Verify tests on merged result
+# 验证合并结果上的测试
 <test command>
 
-# Only after merge succeeds: cleanup worktree (Step 6), then delete branch
+# 仅在合并成功后：清理工作树（步骤 6），然后删除分支
 ```
 
-Then: Cleanup worktree (Step 6), then delete branch:
+然后：清理工作树（步骤 6），然后删除分支：
 
 ```bash
 git branch -d <feature-branch>
 ```
 
-#### Option 2: Push and Create PR
+#### 选项 2：推送并创建 PR
 
 ```bash
-# Push branch
+# 推送分支
 git push -u origin <feature-branch>
 ```
 
-**Do NOT clean up worktree** — user needs it alive to iterate on PR feedback.
+**不要清理工作树**——用户需要保留它来根据 PR 反馈迭代。
 
-#### Option 3: Keep As-Is
+#### 选项 3：保持原样
 
-Report: "Keeping branch <name>. Worktree preserved at <path>."
+报告："保留分支 <name>。工作树保留在 <path>。"
 
-**Don't cleanup worktree.**
+**不要清理工作树。**
 
-#### Option 4: Discard
+#### 选项 4：丢弃
 
-**Confirm first:**
+**首先确认：**
 ```
-This will permanently delete:
-- Branch <name>
-- All commits: <commit-list>
-- Worktree at <path>
+这将永久删除：
+- 分支 <name>
+- 所有提交：<commit-list>
+- 位于 <path> 的工作树
 
-Type 'discard' to confirm.
+输入 'discard' 以确认。
 ```
 
-Wait for exact confirmation.
+等待准确确认。
 
-If confirmed:
+如果已确认：
 ```bash
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
 cd "$MAIN_ROOT"
 ```
 
-Then: Cleanup worktree (Step 6), then force-delete branch:
+然后：清理工作树（步骤 6），然后强制删除分支：
 ```bash
 git branch -D <feature-branch>
 ```
 
-### Step 6: Cleanup Workspace
+### 步骤 6：清理工作区
 
-**Only runs for Options 1 and 4.** Options 2 and 3 always preserve the worktree.
+**仅在选项 1 和 4 中执行。** 选项 2 和 3 始终保留工作树。
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
@@ -168,74 +168,74 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
-**If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
+**如果 `GIT_DIR == GIT_COMMON`：** 普通仓库，无需清理工作树。完成。
 
-**If worktree path is under `.worktrees/` or `worktrees/`:** Superpowers created this worktree — we own cleanup.
+**如果工作树路径位于 `.worktrees/` 或 `worktrees/` 下：** Superpowers 创建了该工作树——我们负责清理。
 
 ```bash
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
 cd "$MAIN_ROOT"
 git worktree remove "$WORKTREE_PATH"
-git worktree prune  # Self-healing: clean up any stale registrations
+git worktree prune  # 自愈：清理任何过期的注册
 ```
 
-**Otherwise:** The host environment (harness) owns this workspace. Do NOT remove it. If your platform provides a workspace-exit tool, use it. Otherwise, leave the workspace in place.
+**否则：** 宿主环境（harness）拥有此工作区。不要删除它。如果您的平台提供了工作区退出工具，请使用它。否则，保持工作区原位。
 
-## Quick Reference
+## 快速参考
 
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
-| 2. Create PR | - | yes | yes | - |
-| 3. Keep as-is | - | - | yes | - |
-| 4. Discard | - | - | - | yes (force) |
+| 选项 | 合并 | 推送 | 保留工作树 | 清理分支 |
+|------|------|------|------------|----------|
+| 1. 本地合并 | 是 | - | - | 是 |
+| 2. 创建 PR | - | 是 | 是 | - |
+| 3. 保持原样 | - | - | 是 | - |
+| 4. 丢弃 | - | - | - | 是（强制） |
 
-## Common Mistakes
+## 常见错误
 
-**Skipping test verification**
-- **Problem:** Merge broken code, create failing PR
-- **Fix:** Always verify tests before offering options
+**跳过测试验证**
+- **问题：** 合并有问题的代码，创建失败的 PR
+- **修复：** 在提供选项前始终验证测试
 
-**Open-ended questions**
-- **Problem:** "What should I do next?" is ambiguous
-- **Fix:** Present exactly 4 structured options (or 3 for detached HEAD)
+**开放式问题**
+- **问题：** "我接下来该做什么？" 含义模糊
+- **修复：** 准确呈现 4 个结构化选项（分离头指针时为 3 个）
 
-**Cleaning up worktree for Option 2**
-- **Problem:** Remove worktree user needs for PR iteration
-- **Fix:** Only cleanup for Options 1 and 4
+**为选项 2 清理工作树**
+- **问题：** 删除了用户用于 PR 迭代的工作树
+- **修复：** 仅对选项 1 和 4 进行清理
 
-**Deleting branch before removing worktree**
-- **Problem:** `git branch -d` fails because worktree still references the branch
-- **Fix:** Merge first, remove worktree, then delete branch
+**在移除工作树前删除分支**
+- **问题：** `git branch -d` 失败，因为工作树仍引用该分支
+- **修复：** 先合并，再移除工作树，然后删除分支
 
-**Running git worktree remove from inside the worktree**
-- **Problem:** Command fails silently when CWD is inside the worktree being removed
-- **Fix:** Always `cd` to main repo root before `git worktree remove`
+**在工作树内部运行 `git worktree remove`**
+- **问题：** 当当前工作目录位于要移除的工作树内时，命令会静默失败
+- **修复：** 在 `git worktree remove` 之前始终 `cd` 到主仓库根目录
 
-**Cleaning up harness-owned worktrees**
-- **Problem:** Removing a worktree the harness created causes phantom state
-- **Fix:** Only clean up worktrees under `.worktrees/` or `worktrees/`
+**清理 harness 拥有的工作树**
+- **问题：** 删除 harness 创建的工作树会导致幽灵状态
+- **修复：** 仅清理位于 `.worktrees/` 或 `worktrees/` 下的工作树
 
-**No confirmation for discard**
-- **Problem:** Accidentally delete work
-- **Fix:** Require typed "discard" confirmation
+**丢弃时没有确认**
+- **问题：** 意外删除工作
+- **修复：** 要求输入 "discard" 确认
 
-## Red Flags
+## 危险信号
 
-**Never:**
-- Proceed with failing tests
-- Merge without verifying tests on result
-- Delete work without confirmation
-- Force-push without explicit request
-- Remove a worktree before confirming merge success
-- Clean up worktrees you didn't create (provenance check)
-- Run `git worktree remove` from inside the worktree
+**禁止：**
+- 在测试失败时继续
+- 未验证合并结果上的测试就合并
+- 未经确认删除工作
+- 未经明确要求强制推送
+- 在确认合并成功前移除工作树
+- 清理你未创建的工作树（来源检查）
+- 在工作树内部运行 `git worktree remove`
 
-**Always:**
-- Verify tests before offering options
-- Detect environment before presenting menu
-- Present exactly 4 options (or 3 for detached HEAD)
-- Get typed confirmation for Option 4
-- Clean up worktree for Options 1 & 4 only
-- `cd` to main repo root before worktree removal
-- Run `git worktree prune` after removal
+**必须：**
+- 在提供选项前验证测试
+- 在显示菜单前检测环境
+- 准确呈现 4 个选项（分离头指针时为 3 个）
+- 为选项 4 获取输入确认
+- 仅对选项 1 和 4 清理工作树
+- 在移除工作树前 `cd` 到主仓库根目录
+- 移除后运行 `git worktree prune`

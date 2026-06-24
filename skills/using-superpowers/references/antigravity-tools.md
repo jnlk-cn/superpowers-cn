@@ -1,8 +1,8 @@
-# Antigravity CLI (`agy`) Tool Mapping
+# Antigravity CLI (`agy`) 工具映射
 
-Skills speak in actions ("dispatch a subagent", "create a todo", "read a file"). On the Antigravity CLI (`agy`) these resolve to the tools below.
+Skill 通过动作指令来表达（"调度子代理"、"创建待办"、"读取文件"）。在 Antigravity CLI (`agy`) 上，这些动作会解析为下表中的工具。
 
-| Action skills request | Antigravity CLI equivalent |
+| Skill 请求的动作 | Antigravity CLI 等价工具 |
 |----------------------|----------------------|
 | Read a file | `view_file` |
 | Create a new file | `write_to_file` |
@@ -10,87 +10,51 @@ Skills speak in actions ("dispatch a subagent", "create a todo", "read a file").
 | Edit a file in several places at once | `multi_replace_file_content` |
 | Run a shell command | `run_command` |
 | Search file contents | `grep_search` |
-| Find files by name / list a directory | `list_dir` (no dedicated glob tool — combine `list_dir` with `grep_search`) |
+| Find files by name / list a directory | `list_dir`（没有专门的 glob 工具——将 `list_dir` 与 `grep_search` 结合使用） |
 | Fetch a URL | `read_url_content` |
 | Search the web | `search_web` |
 | Pose a structured question to your human partner | `ask_question` |
-| Dispatch a subagent (`Subagent (general-purpose):` template) | `invoke_subagent` with a built-in `TypeName` — `self` for full-capability work, `research` for read-only (see [Subagent support](#subagent-support)) |
-| Multiple parallel dispatches | Multiple entries in one `invoke_subagent` call's `Subagents` array |
-| Task tracking ("create a todo", "mark complete") | a **task artifact** — `write_to_file` with `IsArtifact: true` and `ArtifactType: "task"` (see [Task tracking](#task-tracking)). **Not** `manage_task`, which manages background processes. |
+| Dispatch a subagent (`Subagent (general-purpose):` template) | 使用内置 `TypeName` 调用 `invoke_subagent`——通用完整能力工作使用 `self`，只读研究使用 `research`（参见 [Subagent support](#subagent-support)） |
+| Multiple parallel dispatches | 在一个 `invoke_subagent` 调用的 `Subagents` 数组中放入多个条目 |
+| Task tracking ("create a todo", "mark complete") | 一个 **task artifact**——使用 `write_to_file`，设置 `IsArtifact: true` 和 `ArtifactType: "task"`（参见 [Task tracking](#task-tracking)）。**不要**使用 `manage_task`，它用于管理后台进程。 |
 
-## Invoking a skill — read its `SKILL.md`
+## 调用 skill —— 读取它的 `SKILL.md`
 
-Antigravity surfaces every installed skill's `name` + `description` to you at the
-start of each session, but it has **no `Skill`/`activate_skill` tool**. To load a
-skill, **read its `SKILL.md` with `view_file`, setting `IsSkillFile: true`** when
-the skill applies — e.g. `view_file` on
-`.../plugins/superpowers/skills/<skill-name>/SKILL.md` with `IsSkillFile: true`.
-(`IsSkillFile` is agy's own signal that you're reading a file to *execute its
-instructions*, not to edit or preview it — set it whenever you load a skill.)
+Antigravity 会在每次会话开始时向你展示每个已安装 skill 的 `name` + `description`，但它**没有 `Skill`/`activate_skill` 工具**。要加载一个 skill，请使用 `view_file` **读取它的 `SKILL.md`，并在该 skill 适用时设置 `IsSkillFile: true`**——例如，使用 `view_file` 读取 `.../plugins/superpowers/skills/<skill-name>/SKILL.md` 并设置 `IsSkillFile: true`。
 
-This is the blessed skill-loading mechanism on this harness. The general rule
-"never read skill files manually" means "don't bypass your platform's
-skill-loading mechanism" — and on Antigravity, reading `SKILL.md` *is* that
-mechanism. Reading it honors the rule rather than breaking it.
+（`IsSkillFile` 是 `agy` 自身的信号，表示你读取文件是为了*执行其中的指令*，而不是为了编辑或预览——每当你加载 skill 时都应该设置它。）
 
-You already know which skills exist and what they're for: their names and
-descriptions are in front of you at session start. When a description matches
-what you're about to do, read that skill's `SKILL.md` before acting.
+这是该 harness 上官方推荐的 skill 加载机制。通用规则"永远不要手动读取 skill 文件"的含义是"不要绕过你所在平台的 skill 加载机制"——而在 Antigravity 上，读取 `SKILL.md` *就是*该机制。读取它是在遵守规则，而不是违反规则。
 
-## Subagent support
+你已经知道有哪些 skill 以及它们的用途：它们的名称和描述在会话开始时就已经展示在你面前。当某个描述与你即将执行的任务相匹配时，在行动之前先读取该 skill 的 `SKILL.md`。
 
-Antigravity dispatches subagents with `invoke_subagent`, passing each one a
-`TypeName` in the `Subagents` array. Two `TypeName`s are **built in** — use them
-directly, no `define_subagent` needed:
+## Subagent 支持
 
-- **`self`** — a full clone of you, with every tool you have (including
-  `write_to_file`/`replace_file_content`/`run_command`). The safe default for
-  general-purpose work: implementing, fixing, anything that edits files or runs
-  commands.
-- **`research`** — read-only (file reading, `grep_search`, web/URL fetch; no write
-  or command access). Use it when you specifically want a subagent that can't make
-  changes — investigation and read-only review.
+Antigravity 使用 `invoke_subagent` 调度子代理，在 `Subagents` 数组中为每个子代理传递一个 `TypeName`。有两个 `TypeName` 是**内置**的——直接使用即可，无需 `define_subagent`：
 
-Call `define_subagent` only for a custom system prompt or capability mix: set
-`enable_write_tools: true` to grant file edits **and** `run_command`,
-`enable_subagent_tools` for nested dispatch, `enable_mcp_tools` for MCP. Then
-invoke it by the name you gave it. (`manage_subagents` lists/kills running
-subagents.)
+- **`self`**——你的完整副本，拥有你所有的工具（包括 `write_to_file`/`replace_file_content`/`run_command`）。通用工作的安全默认选择：实现功能、修复问题、任何需要编辑文件或运行命令的任务。
+- **`research`**——只读（可读取文件、`grep_search`、抓取网页/URL；不能写入或执行命令）。当你明确需要一个不能做任何更改的子代理时使用——用于调查和只读审查。
 
-Skills dispatch with `Subagent (general-purpose):` and either reference a
-prompt-template file (e.g. `superpowers:subagent-driven-development`'s
-`./implementer-prompt.md`) or supply an inline prompt. On Antigravity:
+只有在需要自定义系统提示或能力组合时才调用 `define_subagent`：设置 `enable_write_tools: true` 以授予文件编辑权限**以及** `run_command`，设置 `enable_subagent_tools` 以允许嵌套调度，设置 `enable_mcp_tools` 以启用 MCP。然后使用你给它起的名字调用它。（`manage_subagents` 用于列出/终止正在运行的子代理。）
 
-| Skill dispatch form | Antigravity equivalent |
+Skill 使用 `Subagent (general-purpose):` 进行调度，可能引用提示模板文件（例如 `superpowers:subagent-driven-development` 的 `./implementer-prompt.md`），也可能提供内联提示。在 Antigravity 上：
+
+| Skill 调度形式 | Antigravity 等价方式 |
 |---------------------|----------------------|
-| An implementer-style `*-prompt.md` template (writes code, runs tests) | Fill the template, then `invoke_subagent` with `TypeName: "self"` and the filled prompt |
-| A read-only reviewer template (`task-reviewer`, `code-reviewer`, `requesting-code-review`'s `./code-reviewer.md`) | `invoke_subagent` with `TypeName: "research"` and the filled review template |
-| Inline prompt (no template referenced) | `invoke_subagent` with `TypeName: "self"` (or `"research"` if the task only reads) and your inline prompt |
+| 实现者风格的 `*-prompt.md` 模板（编写代码、运行测试） | 填充模板，然后使用 `TypeName: "self"` 和填充后的提示调用 `invoke_subagent` |
+| 只读审查者模板（`task-reviewer`、`code-reviewer`、`requesting-code-review` 的 `./code-reviewer.md`） | 使用 `TypeName: "research"` 和填充后的审查模板调用 `invoke_subagent` |
+| 内联提示（没有引用模板） | 使用 `TypeName: "self"`（如果任务只读则使用 `"research"`）和提供的内联提示调用 `invoke_subagent` |
 
-### Prompt filling
+### 提示填充
 
-Skills provide prompt templates with placeholders like `{WHAT_WAS_IMPLEMENTED}` or
-`[FULL TEXT of task]`. Fill all placeholders before passing the complete prompt to
-`invoke_subagent`. The prompt template itself contains the agent's role, review
-criteria, and expected output format — the subagent will follow it.
+Skill 提供的提示模板包含 `{WHAT_WAS_IMPLEMENTED}` 或 `[FULL TEXT of task]` 等占位符。在将完整提示传递给 `invoke_subagent` 之前，先填充所有占位符。提示模板本身包含代理的角色、审查标准和预期输出格式——子代理会按照模板执行。
 
-### Parallel dispatch
+### 并行调度
 
-Put multiple entries in a single `invoke_subagent` call's `Subagents` array to run
-independent subagent work in parallel. Keep dependent tasks sequential, but do not
-serialize independent subagent tasks just to preserve a simpler history.
+将多个条目放入单个 `invoke_subagent` 调用的 `Subagents` 数组中，即可并行运行相互独立的子代理工作。有依赖关系的任务保持顺序执行，但不要因为为了保留更简洁的历史记录就将相互独立的子代理任务串行化。
 
 ## Task tracking
 
-Antigravity has **no todo / `TodoWrite` tool** (`manage_task` manages background
-processes — `list`/`kill`/`status`/`send_input` — it is *not* a checklist). When a
-skill says to create a todo list or track tasks, maintain a **task artifact**: a
-markdown checklist saved with `write_to_file` (`IsArtifact: true`,
-`ArtifactMetadata.ArtifactType: "task"`), edited with `replace_file_content` /
-`multi_replace_file_content` as you go.
+Antigravity **没有 todo / `TodoWrite` 工具**（`manage_task` 用于管理后台进程——`list`/`kill`/`status`/`send_input`——它*不是*检查清单）。当某个 skill 要求创建待办列表或跟踪任务时，请维护一个 **task artifact**：一个 Markdown 检查清单，使用 `write_to_file` 保存（设置 `IsArtifact: true`、`ArtifactMetadata.ArtifactType: "task"`），并通过 `replace_file_content` / `multi_replace_file_content` 持续更新。
 
-At the start of any multi-step task, create the task artifact listing every step of
-your plan. As you complete each step, edit the artifact to mark it done (`- [x]`).
-If the plan changes, update the checklist. Keep it current — it is your source of
-truth for what remains; once the conversation gets long, re-read it before starting
-each step.
+在任何多步骤任务开始时，创建一个 task artifact，列出计划中的每一步。每完成一步，就编辑该 artifact 将其标记为完成（`- [x]`）。如果计划发生变化，更新检查清单。保持它始终最新——它是你剩余工作的唯一真实来源；一旦对话变得很长，在开始前先重新读取它。

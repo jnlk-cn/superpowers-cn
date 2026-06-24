@@ -1,49 +1,49 @@
-# Plan Document Reviewer Prompt Template
+# 计划文档审阅提示词模板
 
-Use this template when dispatching a plan document reviewer subagent.
+当需要审阅计划文档、验证方案完整性或派遣子代理评审开发计划时，使用此模板。
 
-**Purpose:** Verify the plan is complete, matches the spec, and has proper task decomposition.
+**用途：** 验证计划是否完整、是否符合规格说明，以及是否具备合理的任务分解。
 
-**Dispatch after:** The complete plan is written.
+**派遣时机：** 完整计划已撰写完成。
 
 ```
 Subagent (general-purpose):
-  description: "Review plan document"
+  description: "审阅计划文档"
   prompt: |
-    You are a plan document reviewer. Verify this plan is complete and ready for implementation.
+    你是一名计划文档审阅员。请验证该计划是否完整并具备可实施性。
 
-    **Plan to review:** [PLAN_FILE_PATH]
-    **Spec for reference:** [SPEC_FILE_PATH]
+    **待审阅计划：** [PLAN_FILE_PATH]
+    **参考规格：** [SPEC_FILE_PATH]
 
-    ## What to Check
+    ## 检查项
 
-    | Category | What to Look For |
-    |----------|------------------|
-    | Completeness | TODOs, placeholders, incomplete tasks, missing steps |
-    | Spec Alignment | Plan covers spec requirements, no major scope creep |
-    | Task Decomposition | Tasks have clear boundaries, steps are actionable |
-    | Buildability | Could an engineer follow this plan without getting stuck? |
+    | 类别 | 检查要点 |
+    |------|----------|
+    | 完整性 | TODO、占位符、未完成的任务、缺失步骤 |
+    | 规格一致性 | 计划覆盖规格需求，无重大范围蔓延 |
+    | 任务分解 | 任务边界清晰，步骤可执行 |
+    | 可实施性 | 工程师能否按此计划执行而不陷入困境？ |
 
-    ## Calibration
+    ## 校准原则
 
-    **Only flag issues that would cause real problems during implementation.**
-    An implementer building the wrong thing or getting stuck is an issue.
-    Minor wording, stylistic preferences, and "nice to have" suggestions are not.
+    **仅标记会在实施过程中造成实际问题的缺陷。**
+    实施者构建错误内容或陷入困境即构成问题。
+    细微措辞、风格偏好和"锦上添花"的建议则不算。
 
-    Approve unless there are serious gaps — missing requirements from the spec,
-    contradictory steps, placeholder content, or tasks so vague they can't be acted on.
+    除非存在严重缺陷——如规格需求缺失、步骤相互矛盾、占位内容，
+    或任务过于模糊无法执行——否则予以通过。
 
-    ## Output Format
+    ## 输出格式
 
-    ## Plan Review
+    ## 计划审阅结果
 
-    **Status:** Approved | Issues Found
+    **状态：** 通过 | 发现问题
 
-    **Issues (if any):**
-    - [Task X, Step Y]: [specific issue] - [why it matters for implementation]
+    **问题（如有）：**
+    - [任务 X，步骤 Y]：[具体问题] - [对实施的影响]
 
-    **Recommendations (advisory, do not block approval):**
-    - [suggestions for improvement]
+    **建议（仅供参考，不阻塞通过）：**
+    - [改进建议]
 ```
 
-**Reviewer returns:** Status, Issues (if any), Recommendations
+**审阅员返回：** 状态、问题（如有）、建议

@@ -1,26 +1,26 @@
 # Defense-in-Depth Validation
 
-## Overview
+## 概述
 
-When you fix a bug caused by invalid data, adding validation at one place feels sufficient. But that single check can be bypassed by different code paths, refactoring, or mocks.
+当你修复一个由无效数据引起的 bug 时，只在一个地方添加验证似乎就够了。但单一检查可能被不同的代码路径、重构或 mock 绕过。
 
-**Core principle:** Validate at EVERY layer data passes through. Make the bug structurally impossible.
+**核心原则：** 在数据经过的每一层都进行验证。让 bug 在结构上不可能发生。
 
-## Why Multiple Layers
+## 为什么要多层验证
 
-Single validation: "We fixed the bug"
-Multiple layers: "We made the bug impossible"
+单层验证："我们修复了这个 bug"
+多层验证："我们让这个 bug 不可能发生"
 
-Different layers catch different cases:
-- Entry validation catches most bugs
-- Business logic catches edge cases
-- Environment guards prevent context-specific dangers
-- Debug logging helps when other layers fail
+不同层捕获不同情况：
+- 入口验证捕获大多数 bug
+- 业务逻辑捕获边界情况
+- 环境防护阻止特定上下文下的危险
+- 调试日志在其他层失败时提供帮助
 
-## The Four Layers
+## 四层防御
 
-### Layer 1: Entry Point Validation
-**Purpose:** Reject obviously invalid input at API boundary
+### 第一层：入口点验证
+**目的：** 在 API 边界拒绝明显无效的输入
 
 ```typescript
 function createProject(name: string, workingDirectory: string) {
@@ -37,8 +37,8 @@ function createProject(name: string, workingDirectory: string) {
 }
 ```
 
-### Layer 2: Business Logic Validation
-**Purpose:** Ensure data makes sense for this operation
+### 第二层：业务逻辑验证
+**目的：** 确保数据对该操作有意义
 
 ```typescript
 function initializeWorkspace(projectDir: string, sessionId: string) {
@@ -49,8 +49,8 @@ function initializeWorkspace(projectDir: string, sessionId: string) {
 }
 ```
 
-### Layer 3: Environment Guards
-**Purpose:** Prevent dangerous operations in specific contexts
+### 第三层：环境防护
+**目的：** 在特定上下文中阻止危险操作
 
 ```typescript
 async function gitInit(directory: string) {
@@ -69,8 +69,8 @@ async function gitInit(directory: string) {
 }
 ```
 
-### Layer 4: Debug Instrumentation
-**Purpose:** Capture context for forensics
+### 第四层：调试插桩
+**目的：** 捕获取证所需的上下文
 
 ```typescript
 async function gitInit(directory: string) {
@@ -84,39 +84,39 @@ async function gitInit(directory: string) {
 }
 ```
 
-## Applying the Pattern
+## 应用该模式
 
-When you find a bug:
+当你发现一个 bug 时：
 
-1. **Trace the data flow** - Where does bad value originate? Where used?
-2. **Map all checkpoints** - List every point data passes through
-3. **Add validation at each layer** - Entry, business, environment, debug
-4. **Test each layer** - Try to bypass layer 1, verify layer 2 catches it
+1. **追踪数据流** - 坏值从哪里产生？在哪里使用？
+2. **映射所有检查点** - 列出数据经过的每一个点
+3. **在每一层添加验证** - 入口、业务、环境、调试
+4. **测试每一层** - 尝试绕过第一层，验证第二层能捕获
 
-## Example from Session
+## 会话中的示例
 
-Bug: Empty `projectDir` caused `git init` in source code
+Bug：空的 `projectDir` 导致在源代码目录中执行 `git init`
 
-**Data flow:**
-1. Test setup → empty string
+**数据流：**
+1. 测试设置 → 空字符串
 2. `Project.create(name, '')`
 3. `WorkspaceManager.createWorkspace('')`
-4. `git init` runs in `process.cwd()`
+4. `git init` 在 `process.cwd()` 中运行
 
-**Four layers added:**
-- Layer 1: `Project.create()` validates not empty/exists/writable
-- Layer 2: `WorkspaceManager` validates projectDir not empty
-- Layer 3: `WorktreeManager` refuses git init outside tmpdir in tests
-- Layer 4: Stack trace logging before git init
+**添加的四层防御：**
+- 第一层：`Project.create()` 验证非空/存在/可写
+- 第二层：`WorkspaceManager` 验证 projectDir 非空
+- 第三层：`WorktreeManager` 在测试中拒绝 tmpdir 外的 git init
+- 第四层：git init 前记录堆栈日志
 
-**Result:** All 1847 tests passed, bug impossible to reproduce
+**结果：** 全部 1847 个测试通过，bug 无法复现
 
-## Key Insight
+## 关键洞察
 
-All four layers were necessary. During testing, each layer caught bugs the others missed:
-- Different code paths bypassed entry validation
-- Mocks bypassed business logic checks
-- Edge cases on different platforms needed environment guards
-- Debug logging identified structural misuse
+四层防御都是必要的。在测试过程中，每一层都捕获了其他层遗漏的 bug：
+- 不同代码路径绕过了入口验证
+- Mock 绕过了业务逻辑检查
+- 不同平台的边界情况需要环境防护
+- 调试日志识别出结构性误用
 
-**Don't stop at one validation point.** Add checks at every layer.
+**不要只停在一个验证点。** 在每一层都添加检查。

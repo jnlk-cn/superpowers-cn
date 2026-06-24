@@ -1,49 +1,49 @@
-# Copilot CLI Tool Mapping
+# Copilot CLI 工具映射
 
-Skills speak in actions ("dispatch a subagent", "create a todo", "read a file"). On Copilot CLI these resolve to the tools below.
+Skill 以动作表达（"派遣子代理"、"创建待办"、"读取文件"）。在 Copilot CLI 中，这些动作对应如下工具。
 
-| Action skills request | Copilot CLI equivalent |
+| Skill 请求的动作 | Copilot CLI 对应工具 |
 |----------------------|----------------------|
-| Read a file | `view` |
-| Create / edit / delete a file | `apply_patch` (Copilot CLI has no separate create/edit/write tools) |
-| Run a shell command | `bash` |
-| Search file contents | `rg` (ripgrep; Copilot CLI does not expose a `grep` tool) |
-| Find files by name | `glob` |
-| Fetch a URL | `web_fetch` |
-| Search the web | `web_search` |
-| Invoke a skill | `skill` |
-| Dispatch a subagent (`Subagent (general-purpose):` template) | `task` with `agent_type: "general-purpose"` (other accepted types: `explore`, `task`, `code-review`, `research`, `configure-copilot`) |
-| Multiple parallel dispatches | Multiple `task` calls in one response |
-| Subagent status/output/control | `read_agent`, `list_agents`, `write_agent` |
-| Task tracking ("create a todo", "mark complete") | `update_todo` |
-| Enter / exit plan mode | No equivalent — stay in the main session |
+| 读取文件 | `view` |
+| 创建 / 编辑 / 删除文件 | `apply_patch`（Copilot CLI 没有独立的创建/编辑/写入工具） |
+| 运行 shell 命令 | `bash` |
+| 搜索文件内容 | `rg`（ripgrep；Copilot CLI 未提供 `grep` 工具） |
+| 按名称查找文件 | `glob` |
+| 获取 URL | `web_fetch` |
+| 搜索网络 | `web_search` |
+| 调用 skill | `skill` |
+| 派遣子代理（`Subagent (general-purpose):` 模板） | `task`，并设置 `agent_type: "general-purpose"`（其他可用类型：`explore`、`task`、`code-review`、`research`、`configure-copilot`） |
+| 多个并行派遣 | 一次响应中发起多个 `task` 调用 |
+| 子代理状态/输出/控制 | `read_agent`、`list_agents`、`write_agent` |
+| 任务跟踪（"创建待办"、"标记完成"） | `update_todo` |
+| 进入 / 退出计划模式 | 无对应工具 —— 保持在主会话中 |
 
-## Instructions file
+## 指令文件
 
-When a skill mentions "your instructions file", on Copilot CLI this is **`AGENTS.md`** at the repository root. If both `AGENTS.md` and `.github/copilot-instructions.md` are present, Copilot reads both.
+当 skill 提到"你的指令文件"时，在 Copilot CLI 中指的是仓库根目录下的 **`AGENTS.md`**。如果同时存在 `AGENTS.md` 和 `.github/copilot-instructions.md`，Copilot 会读取两者。
 
-## Personal skills directory
+## 个人 skill 目录
 
-User-level skills live at **`~/.copilot/skills/`**. Copilot CLI also recognizes the cross-runtime alias **`~/.agents/skills/`**, which is shared with Codex and Gemini CLI. Each skill is a subdirectory containing a `SKILL.md` (with `name` and `description` frontmatter).
+用户级 skill 存放在 **`~/.copilot/skills/`**。Copilot CLI 也识别跨运行时的别名 **`~/.agents/skills/`**，该目录与 Codex 和 Gemini CLI 共享。每个 skill 是一个子目录，包含一个 `SKILL.md`（带有 `name` 和 `description` 的 YAML frontmatter）。
 
-## Async shell sessions
+## 异步 shell 会话
 
-Copilot CLI supports persistent async shell sessions:
+Copilot CLI 支持持久化的异步 shell 会话：
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `bash` with `mode: "async"` (and optionally `detach: true`) | Start a long-running command in the background; returns a `shellId` |
-| `write_bash` | Send input to a running async session |
-| `read_bash` | Read output from an async session |
-| `stop_bash` | Terminate an async session |
-| `list_bash` | List all active shell sessions |
+| `bash`，设置 `mode: "async"`（可选 `detach: true`） | 在后台启动长时间运行的命令；返回 `shellId` |
+| `write_bash` | 向运行中的异步会话发送输入 |
+| `read_bash` | 读取异步会话的输出 |
+| `stop_bash` | 终止异步会话 |
+| `list_bash` | 列出所有活动的 shell 会话 |
 
-## Additional Copilot CLI tools
+## 其他 Copilot CLI 工具
 
-| Tool | Purpose |
+| 工具 | 用途 |
 |------|---------|
-| `store_memory` | Persist facts about the codebase for future sessions |
-| `report_intent` | Update the UI status line with current intent |
-| `sql` | Query the session's SQLite database (todos, metadata) |
-| `fetch_copilot_cli_documentation` | Look up Copilot CLI documentation |
-| GitHub MCP tools (`github-mcp-server-*`) | Native GitHub API access (issues, PRs, code search) |
+| `store_memory` | 持久化保存代码库事实，供未来会话使用 |
+| `report_intent` | 用当前意图更新 UI 状态栏 |
+| `sql` | 查询会话的 SQLite 数据库（待办、元数据） |
+| `fetch_copilot_cli_documentation` | 查阅 Copilot CLI 文档 |
+| GitHub MCP 工具（`github-mcp-server-*`） | 原生 GitHub API 访问（议题、PR、代码搜索） |

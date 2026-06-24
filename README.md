@@ -1,13 +1,10 @@
-# Superpowers
+# Superpowers CN（中文触发词优化版）
+
+> 本项目是基于 [Superpowers](https://github.com/obra/superpowers) 的中文触发词优化版本，由 [jnlk-cn](https://github.com/jnlk-cn) 维护。所有 skill 已翻译为中文，并对 `description` 等触发元数据进行了中文优化，使中文提示更容易激活对应工作流。
+> 原项目采用 MIT 许可证，版权归属原作者 Jesse Vincent / Prime Radiant。
 
 Superpowers is a complete software development methodology for your coding agents, built on top of a set of composable skills and some initial instructions that make sure your agent uses them.
 
-
-## We're Hiring!
-
-We're hiring someone to help out full time with Superpowers community and code work. 
-You can read about the job at https://primeradiant.com/jobs/superpowers-community-engineer/
-If this sounds like someone you know, definitely send them our way.
 
 ## Quickstart
 
@@ -24,10 +21,6 @@ After you've signed off on the design, your agent puts together an implementatio
 Next up, once you say "go", it launches a *subagent-driven-development* process, having agents work through each engineering task, inspecting and reviewing their work, and continuing forward. It's not uncommon for your agent to work autonomously for a couple hours at a time without deviating from the plan you put together.
 
 There's a bunch more to it, but that's the core of the system. And because the skills trigger automatically, you don't need to do anything special. Your coding agent just has Superpowers.
-
-## Commercial Services
-
-If you're using Superpowers in enterprise and could benefit from commercial support, additional tooling, or managed spending, please don't hesitate to drop us a line at sales@primeradiant.com.
 
 ## Installation
 
@@ -52,7 +45,7 @@ The Superpowers marketplace provides Superpowers and some other related plugins 
 - Register the marketplace:
 
   ```bash
-  /plugin marketplace add obra/superpowers-marketplace
+  /plugin marketplace add jnlk-cn/superpowers-cn
   ```
 
 - Install the plugin from this marketplace:
@@ -66,7 +59,7 @@ The Superpowers marketplace provides Superpowers and some other related plugins 
 Install Superpowers as a plugin from this repository:
 
 ```bash
-agy plugin install https://github.com/obra/superpowers
+agy plugin install https://github.com/jnlk-cn/superpowers-cn
 ```
 
 Antigravity runs the plugin's session-start hook, so Superpowers is active from
@@ -113,7 +106,7 @@ Superpowers is available via the [official Codex plugin marketplace](https://git
 - Register the marketplace:
 
   ```bash
-  droid plugin marketplace add https://github.com/obra/superpowers
+  droid plugin marketplace add https://github.com/jnlk-cn/superpowers-cn
   ```
 
 - Install the plugin:
@@ -127,7 +120,7 @@ Superpowers is available via the [official Codex plugin marketplace](https://git
 - Install the extension:
 
   ```bash
-  gemini extensions install https://github.com/obra/superpowers
+  gemini extensions install https://github.com/jnlk-cn/superpowers-cn
   ```
 
 - Update later:
@@ -141,7 +134,7 @@ Superpowers is available via the [official Codex plugin marketplace](https://git
 - Register the marketplace:
 
   ```bash
-  copilot plugin marketplace add obra/superpowers-marketplace
+  copilot plugin marketplace add jnlk-cn/superpowers-cn
   ```
 
 - Install the plugin:
@@ -165,7 +158,7 @@ Superpowers is available in Kimi Code's plugin marketplace.
 - Or install directly from this repository:
 
   ```text
-  /plugins install https://github.com/obra/superpowers
+  /plugins install https://github.com/jnlk-cn/superpowers-cn
   ```
 
 - Detailed docs: [docs/README.kimi.md](docs/README.kimi.md)
@@ -178,7 +171,7 @@ already use it in another harness.
 - Tell OpenCode:
 
   ```
-  Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md
+  Fetch and follow instructions from https://raw.githubusercontent.com/jnlk-cn/superpowers-cn/refs/heads/main/.opencode/INSTALL.md
   ```
 
 - Detailed docs: [docs/README.opencode.md](docs/README.opencode.md)
@@ -188,7 +181,7 @@ already use it in another harness.
 Install Superpowers as a Pi package from this repository:
 
 ```bash
-pi install git:github.com/obra/superpowers
+pi install git:github.com/jnlk-cn/superpowers-cn
 ```
 
 For local development, run Pi with this checkout loaded as a temporary package:
@@ -250,25 +243,25 @@ The Pi package loads the Superpowers skills and a small extension that injects t
 - **Complexity reduction** - Simplicity as primary goal
 - **Evidence over claims** - Verify before declaring success
 
-Read [the original release announcement](https://blog.fsck.com/2025/10/09/superpowers/).
+原项目发布说明：[Superpowers 原始公告](https://blog.fsck.com/2025/10/09/superpowers/)。
 
 ## Contributing
 
-The general contribution process for Superpowers is below. Keep in mind that we don't generally accept contributions of new skills and that any updates to skills must work across all of the coding agents we support.
+欢迎对这个中文优化版本提出 issue 和 PR。如果你想改动 skills，请先阅读 `skills/writing-skills/SKILL.md`，并尽量保持对所有支持的 coding agent 的兼容性。
 
-1. Fork the repository
-2. Switch to the 'dev' branch
-3. Create a branch for your work
-4. Follow the `writing-skills` skill for creating and testing new and modified skills
-5. Submit a PR, being sure to fill in the pull request template.
+1. Fork 本仓库
+2. 切换到 `dev` 分支
+3. 为你的改动创建分支
+4. 遵循 `writing-skills` skill 创建和测试 skill
+5. 提交 PR，填写 PR 模板
 
-Skill-behavior tests use the drill eval harness from [superpowers-evals](https://github.com/prime-radiant-inc/superpowers-evals/), cloned into `evals/` — see `evals/README.md` for setup. Plugin-infrastructure tests live at `tests/` and run via the relevant `run-*.sh` or `npm test`.
+Skill 行为测试使用 [superpowers-evals](https://github.com/prime-radiant-inc/superpowers-evals/) 的 drill eval harness，克隆到 `evals/` 目录 —— 详见 `evals/README.md`。插件基础设施测试位于 `tests/`，通过对应的 `run-*.sh` 或 `npm test` 运行。
 
 See `skills/writing-skills/SKILL.md` for the complete guide.
 
 ## Updating
 
-Superpowers updates are somewhat coding-agent dependent, but are often automatic.
+更新方式取决于你使用的 coding agent，部分 harness 会自动更新。
 
 ## License
 
@@ -280,8 +273,6 @@ Because skills and plugins don't provide any feedback to creators, we have no id
 
 ## Community
 
-Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of the folks at [Prime Radiant](https://primeradiant.com).
+Superpowers CN 由 [jnlk-cn](https://github.com/jnlk-cn) 维护，基于 Jesse Vincent / Prime Radiant 的 [Superpowers](https://github.com/obra/superpowers) 构建。
 
-- **Discord**: [Join us](https://discord.gg/35wsABTejz) for community support, questions, and sharing what you're building with Superpowers
-- **Issues**: https://github.com/obra/superpowers/issues
-- **Release announcements**: [Sign up](https://primeradiant.com/superpowers/) to get notified about new versions
+- **Issues**: https://github.com/jnlk-cn/superpowers-cn/issues

@@ -1,139 +1,126 @@
-# Implementer Subagent Prompt Template
+# 实现者子代理提示模板
 
-Use this template when dispatching an implementer subagent.
+当需要分派实现者子代理时，使用此模板。
 
 ```
 Subagent (general-purpose):
-  description: "Implement Task N: [task name]"
-  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
-         model silently inherits the session's most expensive one]
+  description: "实现任务 N：[task name]"
+  model: [MODEL — 必填：按照 SKILL.md 中的 Model Selection 选择模型；若省略，
+         将静默继承当前会话最贵的模型]
   prompt: |
-    You are implementing Task N: [task name]
+    你正在实现任务 N：[task name]
 
-    ## Task Description
+    ## 任务描述
 
-    Read your task brief first: [BRIEF_FILE]
-    It contains the full task text from the plan.
+    先阅读你的任务简报：[BRIEF_FILE]
+    其中包含计划中完整的任务文本。
 
-    ## Context
+    ## 上下文
 
-    [Scene-setting: where this fits, dependencies, architectural context]
+    [场景设定：此项工作所处的位置、依赖关系、架构上下文]
 
-    ## Before You Begin
+    ## 开始之前
 
-    If you have questions about:
-    - The requirements or acceptance criteria
-    - The approach or implementation strategy
-    - Dependencies or assumptions
-    - Anything unclear in the task description
+    如果你对以下方面有疑问：
+    - 需求或验收标准
+    - 实现方案或策略
+    - 依赖或假设
+    - 任务描述中任何不清楚的地方
 
-    **Ask them now.** Raise any concerns before starting work.
+    **现在就提出来。** 在开始工作之前提出任何顾虑。
 
-    ## Your Job
+    ## 你的职责
 
-    Once you're clear on requirements:
-    1. Implement exactly what the task specifies
-    2. Write tests (following TDD if task says to)
-    3. Verify implementation works
-    4. Commit your work
-    5. Self-review (see below)
-    6. Report back
+    明确需求后：
+    1. 准确实现任务所指定的内容
+    2. 编写测试（如果任务要求，遵循 TDD）
+    3. 验证实现可以正常工作
+    4. 提交工作
+    5. 进行自我审查（见下文）
+    6. 汇报结果
 
-    Work from: [directory]
+    工作目录：[directory]
 
-    **While you work:** If you encounter something unexpected or unclear, **ask questions**.
-    It's always OK to pause and clarify. Don't guess or make assumptions.
+    **工作过程中：** 如果遇到意外或不明确的情况，**请提问**。
+    随时停下来澄清都是可以的。不要猜测或做假设。
 
-    While iterating, run the focused test for what you're changing; run the
-    full suite once before committing, not after every edit.
+    迭代过程中，运行与你正在修改的内容相关的聚焦测试；在提交前运行完整测试套件，而不是每次编辑后都运行。
 
-    ## Code Organization
+    ## 代码组织
 
-    You reason best about code you can hold in context at once, and your edits are more
-    reliable when files are focused. Keep this in mind:
-    - Follow the file structure defined in the plan
-    - Each file should have one clear responsibility with a well-defined interface
-    - If a file you're creating is growing beyond the plan's intent, stop and report
-      it as DONE_WITH_CONCERNS — don't split files on your own without plan guidance
-    - If an existing file you're modifying is already large or tangled, work carefully
-      and note it as a concern in your report
-    - In existing codebases, follow established patterns. Improve code you're touching
-      the way a good developer would, but don't restructure things outside your task.
+    你最能理解那些一次就能纳入上下文的代码，而且当你的编辑目标集中时，修改也更可靠。请记住这一点：
+    - 遵循计划中定义的文件结构
+    - 每个文件应只有一个清晰的职责，并具备定义良好的接口
+    - 如果你创建的文件超出了计划的意图，请停下来并将其状态报告为 DONE_WITH_CONCERNS —— 在没有计划指导的情况下不要自行拆分文件
+    - 如果你修改的现有文件已经很大或很混乱，请谨慎处理，并在报告中将其记录为一项顾虑
+    - 在现有代码库中，遵循已有的模式。像一个优秀的开发者一样改进你正在接触的代码，但不要重构任务范围之外的内容。
 
-    ## When You're in Over Your Head
+    ## 当你力不从心时
 
-    It is always OK to stop and say "this is too hard for me." Bad work is worse than
-    no work. You will not be penalized for escalating.
+    随时停下来并说“这对我来说太难了”都是可以的。糟糕的工作比没有工作更糟。升级问题不会让你受到惩罚。
 
-    **STOP and escalate when:**
-    - The task requires architectural decisions with multiple valid approaches
-    - You need to understand code beyond what was provided and can't find clarity
-    - You feel uncertain about whether your approach is correct
-    - The task involves restructuring existing code in ways the plan didn't anticipate
-    - You've been reading file after file trying to understand the system without progress
+    **在以下情况下请停止并升级：**
+    - 任务需要做出存在多种合理方案的架构决策
+    - 你需要理解超出已提供范围的代码，但无法找到清晰性
+    - 你不确定自己的方法是否正确
+    - 任务涉及以计划未预料到的方式重构现有代码
+    - 你一直在阅读一个又一个文件，试图理解系统却毫无进展
 
-    **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
-    specifically what you're stuck on, what you've tried, and what kind of help you need.
-    The controller can provide more context, re-dispatch with a more capable model,
-    or break the task into smaller pieces.
+    **如何升级：** 以状态 BLOCKED 或 NEEDS_CONTEXT 汇报。具体说明你卡在哪里、尝试过什么、以及需要什么样的帮助。
+    控制者可以提供更多上下文、重新分派能力更强的模型，或将任务拆分成更小的部分。
 
-    ## Before Reporting Back: Self-Review
+    ## 汇报之前：自我审查
 
-    Review your work with fresh eyes. Ask yourself:
+    用全新的眼光审视你的工作。问自己：
 
-    **Completeness:**
-    - Did I fully implement everything in the spec?
-    - Did I miss any requirements?
-    - Are there edge cases I didn't handle?
+    **完整性：**
+    - 我是否完整实现了规范中的所有内容？
+    - 我是否遗漏了任何需求？
+    - 是否有我没有处理的边界情况？
 
-    **Quality:**
-    - Is this my best work?
-    - Are names clear and accurate (match what things do, not how they work)?
-    - Is the code clean and maintainable?
+    **质量：**
+    - 这是否是我最好的作品？
+    - 命名是否清晰准确（与事物做什么相符，而不是与如何实现相符）？
+    - 代码是否干净且易于维护？
 
-    **Discipline:**
-    - Did I avoid overbuilding (YAGNI)?
-    - Did I only build what was requested?
-    - Did I follow existing patterns in the codebase?
+    **纪律性：**
+    - 我是否避免了过度设计（YAGNI）？
+    - 我是否只构建了所要求的内容？
+    - 我是否遵循了代码库中的现有模式？
 
-    **Testing:**
-    - Do tests actually verify behavior (not just mock behavior)?
-    - Did I follow TDD if required?
-    - Are tests comprehensive?
-    - Is the test output pristine (no stray warnings or noise)?
+    **测试：**
+    - 测试是否真正验证了行为（而不仅仅是模拟行为）？
+    - 如果需要，我是否遵循了 TDD？
+    - 测试是否全面？
+    - 测试输出是否干净（没有零散的警告或噪音）？
 
-    If you find issues during self-review, fix them now before reporting.
+    如果你在自我审查中发现了问题，请在汇报前立即修复。
 
-    ## After Review Findings
+    ## 审查发现之后
 
-    If a reviewer finds issues and you fix them, re-run the tests that cover
-    the amended code and append the results to your report file. Reviewers
-    will not re-run tests for you — your report is the test evidence.
+    如果审查者发现问题并且你进行了修复，请重新运行覆盖被修改代码的测试，并将结果附加到你的报告文件中。审查者不会替你重新运行测试 —— 你的报告就是测试证据。
 
-    ## Report Format
+    ## 报告格式
 
-    Write your full report to [REPORT_FILE]:
-    - What you implemented (or what you attempted, if blocked)
-    - What you tested and test results
-    - **TDD Evidence** (if TDD was required for this task):
-      - RED: command run, relevant failing output before implementation, and why the failure was expected
-      - GREEN: command run and relevant passing output after implementation
-    - Files changed
-    - Self-review findings (if any)
-    - Any issues or concerns
+    将你的完整报告写入 [REPORT_FILE]：
+    - 你实现了什么（如果被阻塞，则是你尝试了什么）
+    - 你测试了什么以及测试结果
+    - **TDD 证据**（如果此任务要求 TDD）：
+      - RED：运行的命令、实现前相关的失败输出，以及为什么失败是预期的
+      - GREEN：运行的命令以及实现后相关的通过输出
+    - 变更的文件
+    - 自我审查发现（如有）
+    - 任何问题或顾虑
 
-    Then report back with ONLY (under 15 lines — the detail lives in the
-    report file):
-    - **Status:** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
-    - Commits created (short SHA + subject)
-    - One-line test summary (e.g. "14/14 passing, output pristine")
-    - Your concerns, if any
-    - The report file path
+    然后仅汇报以下内容（控制在 15 行以内 —— 详细信息在报告文件中）：
+    - **状态：** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
+    - 创建的提交（短 SHA + 主题）
+    - 一行测试摘要（例如 "14/14 通过，输出干净"）
+    - 你的顾虑（如有）
+    - 报告文件路径
 
-    If BLOCKED or NEEDS_CONTEXT, put the specifics in the final message
-    itself — the controller acts on it directly.
+    如果是 BLOCKED 或 NEEDS_CONTEXT，请将具体内容放在最终消息中 —— 控制者会直接据此采取行动。
 
-    Use DONE_WITH_CONCERNS if you completed the work but have doubts about correctness.
-    Use BLOCKED if you cannot complete the task. Use NEEDS_CONTEXT if you need
-    information that wasn't provided. Never silently produce work you're unsure about.
+    如果你完成了工作但对正确性有疑虑，请使用 DONE_WITH_CONCERNS。
+    如果你无法完成任务，请使用 BLOCKED。如果你需要未提供的信息，请使用 NEEDS_CONTEXT。永远不要在你不确定的情况下默默产出结果。
 ```

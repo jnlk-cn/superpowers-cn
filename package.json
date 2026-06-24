@@ -1,7 +1,11 @@
 {
-  "name": "superpowers",
+  "name": "superpowers-cn",
   "version": "6.0.3",
-  "description": "Superpowers skills and runtime bootstrap for coding agents",
+  "description": "Superpowers 中文触发词优化版：为中文提示优化的 AI 编程 agent 技能集（基于 Superpowers）",
+  "author": "jnlk-cn",
+  "homepage": "https://github.com/jnlk-cn/superpowers-cn",
+  "repository": "https://github.com/jnlk-cn/superpowers-cn",
+  "license": "MIT",
   "type": "module",
   "main": ".opencode/plugins/superpowers.js",
   "keywords": [
