@@ -87,7 +87,7 @@ include this section.]
   and return types. A task's implementer sees only their own task; this
   block is how they learn the names and types neighboring tasks use.]
 
-**Complex-task analysis (required for large refactoring / wide bugfix / cross-module changes):**
+**Complex-Task Analysis (required for large refactoring / wide bugfix / cross-module changes):**
 - 功能收益：[具体模块与收益]
 - 问题风险：[潜在回归与兼容性问题]
 - 组件配合：[与上下游模块的交互方式]
@@ -142,7 +142,7 @@ git commit -m "feat: add specific feature"
 - 配置项更名
 - 不影响其他模块的独立新增函数
 
-如果任务属于必须分析的类型，在 Task Structure 的 `Interfaces` 之后、`Steps` 之前追加 **Complex-task analysis** 块，并填写以下四个字段：
+如果任务属于必须分析的类型，在 Task Structure 的 `Interfaces` 之后、`Steps` 之前追加 **Complex-Task Analysis** 块，并填写以下四个字段：
 
 - **功能收益**：本任务完成后，具体模块获得了什么能力或性能提升。
 - **问题风险**：改动可能引入的回归、兼容性破坏、性能下降、测试覆盖缺口。
