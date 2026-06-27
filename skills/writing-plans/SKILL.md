@@ -87,6 +87,12 @@ include this section.]
   and return types. A task's implementer sees only their own task; this
   block is how they learn the names and types neighboring tasks use.]
 
+**Complex-task analysis (required for large refactoring / wide bugfix / cross-module changes):**
+- 功能收益：[具体模块与收益]
+- 问题风险：[潜在回归与兼容性问题]
+- 组件配合：[与上下游模块的交互方式]
+- 组件耦合：[新增或加重的依赖关系]
+
 - [ ] **Step 1: Write the failing test**
 
 ```python
@@ -119,6 +125,29 @@ git add tests/path/test.py src/path/file.py
 git commit -m "feat: add specific feature"
 ```
 ````
+
+## Complex-Task Analysis（复杂任务的收益与风险分析）
+
+在把任务拆成步骤之前，先判断它是否需要收益/风险/耦合分析。以下类型**必须**进行分析：
+
+- 大型重构
+- 大范围 bug 修复
+- 跨多个模块的架构调整
+- 可能改变公共接口的改动
+
+以下类型**不需要**进行分析：
+
+- 单一文件的小修复
+- 纯文档更新
+- 配置项更名
+- 不影响其他模块的独立新增函数
+
+如果任务属于必须分析的类型，在 Task Structure 的 `Interfaces` 之后、`Steps` 之前追加 **Complex-task analysis** 块，并填写以下四个字段：
+
+- **功能收益**：本任务完成后，具体模块获得了什么能力或性能提升。
+- **问题风险**：改动可能引入的回归、兼容性破坏、性能下降、测试覆盖缺口。
+- **组件配合**：本任务修改的模块如何与上下游组件交互；调用关系、数据流、事件流的变化。
+- **组件耦合**：是否引入新的依赖、是否加重循环依赖、是否让原本独立的模块产生隐性耦合。
 
 ## No Placeholders（禁止占位符）
 
