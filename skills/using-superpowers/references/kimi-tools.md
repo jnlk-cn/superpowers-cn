@@ -20,6 +20,18 @@
 | 实现、代码审阅、规格审阅、质量审阅 | `Agent` 并设置 `subagent_type: "coder"` |
 | 只读代码库探索 | `Agent` 并设置 `subagent_type: "explore"` |
 | 只读规划或架构设计 | `Agent` 并设置 `subagent_type: "plan"` |
+| 同时派遣多个独立子代理 | 同一回复中多次调用 `Agent`；TUI 会将它们分组显示 |
+| 基于模板批量派遣子代理 | `AgentSwarm`；同一回复中只能有这一个工具调用 |
+| 控制并发上限 | 设置环境变量 `KIMI_CODE_AGENT_SWARM_MAX_CONCURRENCY=<正整数>` |
+| 后台运行子代理并稍后取回结果 | `Agent(..., run_in_background: true)` + `TaskOutput` |
+| 查询子代理/后台任务状态 | `TaskList` / `TaskOutput` |
+| 停止后台子代理任务 | `TaskStop` |
+| 运行项目本地预览命令 | `Bash`（如 `npm run dev`、`pnpm dev`、`python -m http.server`） |
+| 启动本地 Kimi 图形会话 | `kimi server run --open` 或 `kimi web` |
+| 连接并操作浏览器 | 通过 Kimi WebBridge 本地服务 + 浏览器扩展（CDP） |
+| 获取公开页面内容 | `FetchURL` |
+| 捕获页面截图/状态 | Kimi WebBridge 的截图与页面内容读取能力 |
+| 查询后台预览任务 | `TaskList` / `TaskOutput` |
 
 ## AskUserQuestion 使用指南
 
